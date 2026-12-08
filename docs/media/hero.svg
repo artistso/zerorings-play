@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="ZeroRings: the ring-walker stands on ZERO, with gold, amber, blue, and void rings stretching into deep space">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070614"/>
+      <stop offset="1" stop-color="#140e28"/>
+    </linearGradient>
+    <filter id="glowGold" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowAmber" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowSpark" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowZero" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowWalker" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="1106.2" cy="82.7" r="0.5" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="139.6" cy="705.8" r="0.85" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="997.4" cy="502.1" r="1.2" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="46.2" cy="616.7" r="1.5499999999999998" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="1044.2" cy="656.6" r="1.9" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="530.3" cy="88.6" r="0.5" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="374.3" cy="444.8" r="0.85" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="1067.6" cy="318.6" r="1.2" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="941.3" cy="526.8" r="1.5499999999999998" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="75.1" cy="22.1" r="1.9" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="1227.8" cy="279.2" r="0.5" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="766.1" cy="173.7" r="0.85" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="31.5" cy="104.3" r="1.2" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="1207.2" cy="355.3" r="1.5499999999999998" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="211.5" cy="560.6" r="1.9" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="1021.6" cy="207.4" r="0.5" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="772.4" cy="529.6" r="0.85" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="1266.0" cy="245.0" r="1.2" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="737.3" cy="54.0" r="1.5499999999999998" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="1033.3" cy="94.8" r="1.9" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="1171.2" cy="687.7" r="0.5" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="262.0" cy="619.7" r="0.85" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="87.6" cy="156.8" r="1.2" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="942.7" cy="611.2" r="1.5499999999999998" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="118.0" cy="501.4" r="1.9" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="120.2" cy="160.3" r="0.5" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="25.6" cy="401.3" r="0.85" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="362.6" cy="583.8" r="1.2" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="267.0" cy="342.7" r="1.5499999999999998" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="1108.9" cy="426.7" r="1.9" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="889.3" cy="15.7" r="0.5" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="1152.6" cy="145.2" r="0.85" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="713.0" cy="8.9" r="1.2" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="504.2" cy="415.5" r="1.5499999999999998" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="1067.0" cy="289.0" r="1.9" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="746.6" cy="496.9" r="0.5" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="53.0" cy="596.7" r="0.85" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="128.9" cy="684.2" r="1.2" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="392.7" cy="136.1" r="1.5499999999999998" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="957.1" cy="446.5" r="1.9" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="486.7" cy="83.2" r="0.5" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="832.9" cy="148.8" r="0.85" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="838.7" cy="283.8" r="1.2" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="1214.6" cy="563.1" r="1.5499999999999998" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="490.2" cy="406.1" r="1.9" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="1260.4" cy="649.1" r="0.5" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="932.4" cy="690.8" r="0.85" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="716.4" cy="65.7" r="1.2" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="674.0" cy="105.7" r="1.5499999999999998" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="819.6" cy="355.6" r="1.9" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="919.6" cy="598.9" r="0.5" fill="#dce1ff" opacity="0.49"/>
+  <circle cx="894.1" cy="586.7" r="0.85" fill="#dce1ff" opacity="0.61"/>
+  <circle cx="601.9" cy="71.4" r="1.2" fill="#dce1ff" opacity="0.25"/>
+  <circle cx="137.1" cy="609.3" r="1.5499999999999998" fill="#dce1ff" opacity="0.37"/>
+  <circle cx="312.8" cy="492.0" r="1.9" fill="#dce1ff" opacity="0.49"/>
+  <line x1="0" y1="374" x2="1280" y2="374" stroke="rgba(120,130,200,0.18)" stroke-width="1"/>
+    <circle cx="384" cy="374" r="26" fill="#fff" filter="url(#glowZero)"/>
+  <text x="384" y="375" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-weight="bold" font-size="13" fill="#10102a">ZERO</text>
+  <circle cx="384" cy="374" r="9" fill="#99ffff" filter="url(#glowWalker)"/>
+  <circle cx="494" cy="374" r="20.4" fill="none" stroke="#ffd45a" stroke-width="1" opacity="0.25"/><circle cx="494" cy="374" r="14.4" fill="none" stroke="#ffd45a" stroke-width="6" filter="url(#glowGold)"/>
+  <circle cx="604" cy="374" r="14.8" fill="none" stroke="#f08a22" stroke-width="5" filter="url(#glowAmber)"/>
+  <polygon points="604,335.2 606.4,340.8 612,343.2 606.4,345.59999999999997 604,351.2 601.6,345.59999999999997 596,343.2 601.6,340.8" fill="#7ff5d4" filter="url(#glowSpark)"/>
+  <circle cx="714" cy="374" r="15.2" fill="none" stroke="#b8d4ee" stroke-width="3" opacity="0.7"/>
+  <circle cx="824" cy="374" r="15.6" fill="#020104" stroke="#3a2552" stroke-width="3"/>
+  <circle cx="934" cy="374" r="16.0" fill="none" stroke="#b8d4ee" stroke-width="3" opacity="0.7"/>
+  <circle cx="1044" cy="374" r="16.4" fill="none" stroke="#f08a22" stroke-width="5" filter="url(#glowAmber)"/>
+  <circle cx="1154" cy="374" r="22.8" fill="none" stroke="#ffd45a" stroke-width="1" opacity="0.25"/><circle cx="1154" cy="374" r="16.8" fill="none" stroke="#ffd45a" stroke-width="6" filter="url(#glowGold)"/>
+  <circle cx="1264" cy="374" r="17.2" fill="none" stroke="#f08a22" stroke-width="5" filter="url(#glowAmber)"/>
+  <polygon points="1264,332.8 1266.4,338.40000000000003 1272,340.8 1266.4,343.2 1264,348.8 1261.6,343.2 1256,340.8 1261.6,338.40000000000003" fill="#7ff5d4" filter="url(#glowSpark)"/>
+  <circle cx="494" cy="374" r="28.5" fill="none" stroke="rgba(180,190,255,0.45)" stroke-width="1.5"/>
+  
+  <g font-family="Trebuchet MS, system-ui, sans-serif" fill="#e8ecff">
+    <text x="24" y="32" font-size="11" fill="#e8ecff" opacity="0.6" letter-spacing="1.2">SCORE</text>
+    <text x="72" y="32" font-size="16">0</text>
+    <text x="110" y="32" font-size="11" fill="#e8ecff" opacity="0.6" letter-spacing="1.2">DISTANCE</text>
+    <text x="180" y="32" font-size="16">0</text>
+    <text x="220" y="32" font-size="11" fill="#e8ecff" opacity="0.6" letter-spacing="1.2">HEARTS</text>
+    <text x="276" y="33" font-size="18" fill="#ff5d7a">♥ ♥ ♥</text>
+    <text x="350" y="32" font-size="11" fill="#e8ecff" opacity="0.6" letter-spacing="1.2">COMBO</text>
+    <text x="406" y="32" font-size="16">0 (x1)</text>
+    <rect x="1148" y="14" width="108" height="32" rx="8" fill="rgba(20,18,50,0.7)" stroke="#4a4a88"/>
+    <text x="1202" y="35" font-size="14" text-anchor="middle">Sound: on</text>
+  </g>
+
+</svg>
