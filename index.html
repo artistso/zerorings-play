@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04030a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070614'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffd45a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23fff'/%3E%3C/svg%3E">
+<title>ZeroRings</title>
+<style>
+  :root { --ui: 1; }
+  html, body { margin: 0; height: 100%; background: #04030a; overflow: hidden; font-family: "Trebuchet MS", system-ui, sans-serif; color: #e8ecff; -webkit-user-select: none; user-select: none; touch-action: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: calc(18px * var(--ui)); align-items: center; padding: calc(10px * var(--ui) + env(safe-area-inset-top, 0px)) calc(14px * var(--ui) + env(safe-area-inset-right, 0px)) calc(10px * var(--ui)) calc(14px * var(--ui) + env(safe-area-inset-left, 0px)); padding-right: calc(250px * var(--ui)); font-size: calc(16px * var(--ui)); pointer-events: none; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000; flex-wrap: wrap; }
+  #hud span.lbl { opacity: .6; font-size: calc(12px * var(--ui)); text-transform: uppercase; letter-spacing: .08em; margin-right: 5px; }
+  #hearts { color: #ff5d7a; letter-spacing: 3px; font-size: calc(20px * var(--ui)); }
+  #topBtns { position: fixed; top: calc(8px * var(--ui) + env(safe-area-inset-top, 0px)); right: calc(10px * var(--ui) + env(safe-area-inset-right, 0px)); z-index: 5; display: flex; gap: calc(8px * var(--ui)); }
+  #mute, #settingsBtn { min-height: calc(44px * var(--ui)); min-width: calc(44px * var(--ui)); background: rgba(20,18,50,.78); color: #e8ecff; border: 2px solid #4a4a88; border-radius: 14px 7px 12px 8px / 8px 13px 7px 12px; padding: calc(6px * var(--ui)) calc(14px * var(--ui)); font-size: calc(14px * var(--ui)); cursor: pointer; touch-action: manipulation; }
+  #card .opt { display: block; text-align: left; margin: 12px 0; min-height: calc(32px * var(--ui)); font-size: calc(16px * var(--ui)); cursor: pointer; }
+  #card .opt input { margin-right: 10px; transform: scale(calc(1.2 * var(--ui))); transform-origin: left center; margin-right: calc(12px * var(--ui)); }
+  #card .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  #card .pick { min-height: calc(48px * var(--ui)); padding: calc(8px * var(--ui)) calc(10px * var(--ui)); border-radius: 12px 7px 11px 6px / 7px 12px 6px 11px; border: 2px solid #4a4a88; background: rgba(20,18,50,.8); color: #e8ecff; cursor: pointer; font-size: calc(14px * var(--ui)); }
+  #card .pick.on { border-color: #ffd45a; background: rgba(80,60,10,.55); }
+  #card .pick:disabled { opacity: .45; cursor: default; }
+  #card h3 { margin: 14px 0 6px; font-size: calc(15px * var(--ui)); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+  #card.wide { max-width: min(calc(810px * var(--ui)), calc(100% - 48px)); }
+  #card { max-height: 94vh; overflow-y: auto; }
+  #webCanvas { position: static; width: 100%; height: auto; aspect-ratio: 16 / 10; display: block; margin: 12px 0 4px; border-radius: 16px 9px 14px 8px / 9px 15px 8px 14px; border: 2px solid #3b3b7a; background: #05040d; }
+  #unlockNote { color: #ffd45a; font-size: calc(15px * var(--ui)); }
+  #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(2,1,8,.72); z-index: 4; }
+  #card { box-sizing: border-box; max-width: calc(490px * var(--ui)); width: calc(100% - 48px); text-align: center; padding: calc(26px * var(--ui)) calc(24px * var(--ui)); font-size: calc(16px * var(--ui)); position: relative; border: 2px solid #3b3b7a; border-radius: 24px 13px 27px 11px / 13px 26px 12px 23px; background: rgba(11,9,28,.95); box-shadow: 5px 7px 0 rgba(0,0,0,.55); }
+  #card::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid rgba(165,165,255,.3); border-radius: 17px 9px 20px 8px / 9px 19px 8px 16px; filter: url(#rough); pointer-events: none; }
+  #card h1 { margin: 0 0 6px; font-size: calc(40px * var(--ui)); letter-spacing: .06em; color: #ffd45a; text-shadow: 2px 3px 0 rgba(130,75,0,.75); transform: rotate(-0.8deg); }
+  #card h2 { margin: 0 0 10px; font-size: calc(26px * var(--ui)); color: #ffd45a; }
+  #card p { margin: 8px 0; line-height: 1.45; font-size: calc(16px * var(--ui)); }
+  #card .stat { font-size: calc(18px * var(--ui)); margin: 5px 0; }
+  #card .step { font-size: calc(12px * var(--ui)); opacity: .6; letter-spacing: .1em; text-transform: uppercase; }
+  #primary { margin-top: 16px; min-height: calc(48px * var(--ui)); font-size: calc(20px * var(--ui)); padding: calc(10px * var(--ui)) calc(30px * var(--ui)); touch-action: manipulation; border-radius: 15px 9px 16px 8px / 9px 15px 8px 14px; border: 2px solid #7a5a10; background: #ffd45a; color: #1a1200; font-weight: bold; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,.5); transform: rotate(-0.5deg); }
+  #card button.alt { margin-top: 10px; min-height: calc(48px * var(--ui)); font-size: calc(16px * var(--ui)); padding: calc(8px * var(--ui)) calc(22px * var(--ui)); touch-action: manipulation; border-radius: 12px 8px 14px 7px / 8px 13px 7px 12px; border: 2px solid #4a4a88; background: rgba(20,18,50,.82); color: #e8ecff; cursor: pointer; box-shadow: 2px 3px 0 rgba(0,0,0,.45); }
+  #card button.alt:nth-of-type(even) { border-radius: 8px 14px 7px 13px / 13px 7px 12px 8px; transform: rotate(0.5deg); }
+  #card button.alt:nth-of-type(3n) { transform: rotate(-0.4deg); }
+  #card .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  #resultLine { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: calc(13px * var(--ui)); line-height: 1.4; background: rgba(0,0,0,.35); padding: 10px 12px; border-radius: 9px 5px 10px 6px / 6px 9px 5px 10px; user-select: all; -webkit-user-select: all; word-break: break-word; }
+  @media (orientation: portrait) { #hud { padding-right: calc(14px * var(--ui)); padding-top: calc(60px * var(--ui) + env(safe-area-inset-top, 0px)); } }
+  #copyStatus { font-size: calc(13px * var(--ui)); opacity: .7; min-height: 1em; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div><span class="lbl">Score</span><span id="score">0</span></div>
+  <div><span class="lbl">Distance</span><span id="dist">0</span></div>
+  <div><span class="lbl">Hearts</span><span id="hearts"></span></div>
+  <div><span class="lbl">Combo</span><span id="combo">0 (x1)</span></div>
+  <div><span class="lbl">Next prime</span><span id="nextprime">2</span></div>
+  <div><span class="lbl">Golden Rope Ratio</span><span id="ropelabel">\u2014</span></div>
+  <div id="zerohud" style="display:none"><span class="lbl">Next zero</span><span id="zerolabel"></span></div>
+  <div id="modehud" style="display:none"><span class="lbl">Mode</span><span id="modelabel"></span></div>
+</div>
+<div id="topBtns"><button id="settingsBtn" type="button" aria-label="Settings">Settings</button>
+<button id="mute" type="button" aria-label="Toggle sound">Sound: on</button></div>
+<div id="overlay"><div id="card"></div></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PATTERN = [4, 3, 1, 0, 1, 3];
+  var POINTS = { 4: 10, 3: 5, 1: 0, 0: 0, 5: 0 };
+  /* Imaginary parts of the first 100 nontrivial zeros of the Riemann zeta function
+     (computed with mpmath.zetazero, rounded to 6 decimals). */
+  var ZETA_ZEROS = [14.134725, 21.02204, 25.010858, 30.424876, 32.935062, 37.586178, 40.918719, 43.327073, 48.005151, 49.773832, 52.970321, 56.446248, 59.347044, 60.831779, 65.112544, 67.079811, 69.546402, 72.067158, 75.704691, 77.14484, 79.337375, 82.910381, 84.735493, 87.425275, 88.809111, 92.491899, 94.651344, 95.870634, 98.831194, 101.317851, 103.725538, 105.446623, 107.168611, 111.029536, 111.874659, 114.320221, 116.22668, 118.790783, 121.370125, 122.946829, 124.256819, 127.516684, 129.578704, 131.087689, 133.497737, 134.75651, 138.116042, 139.736209, 141.123707, 143.111846, 146.000982, 147.422765, 150.05352, 150.925258, 153.024694, 156.112909, 157.597592, 158.849988, 161.188964, 163.03071, 165.537069, 167.18444, 169.094515, 169.911976, 173.411537, 174.754192, 176.441434, 178.377408, 179.916484, 182.207078, 184.874468, 185.598784, 187.228923, 189.416159, 192.026656, 193.079727, 195.265397, 196.876482, 198.01531, 201.264752, 202.493595, 204.189672, 205.394697, 207.906259, 209.57651, 211.690863, 213.347919, 214.547045, 216.169539, 219.067596, 220.714919, 221.430706, 224.007, 224.983325, 227.421444, 229.337413, 231.250189, 231.987235, 233.693404, 236.52423];
+  /* Critical Line mode: ring n stands for the point s = 1/2 + n*i. Zero k sits on ring round(gamma_k);
+     if two zeros round to the same ring, the later one moves to the next free ring. */
+  var ZERO_RING = {};
+  var ZERO_LIST = [];
+  (function () {
+    for (var k = 0; k < ZETA_ZEROS.length; k++) {
+      var r = Math.round(ZETA_ZEROS[k]);
+      while (ZERO_RING[r] !== undefined) r++;
+      ZERO_RING[r] = k;
+      ZERO_LIST.push(r);
+    }
+  })();
+  var ZERO_BONUS = 50;
+  var PHI = (1 + Math.sqrt(5)) / 2;
+  var FIBS = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987];
+  var BASE_PERIOD = 1000;
+  var MIN_PERIOD = 380;
+  var WINDOW_START = 0.6;
+  var BEST_KEY = "zerorings.best";
+  var SETTINGS_KEY = "zerorings.settings";
+  var settings = { reducedMotion: false, colorblind: false, practice: false };
+  var motionUserSet = false;
+  var settingsReturn = "start";
+
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        settings.reducedMotion = !!o.reducedMotion;
+        settings.colorblind = !!o.colorblind;
+        settings.practice = !!o.practice;
+        motionUserSet = true;
+      }
+    } catch (e) { /* ignore */ }
+    if (!motionUserSet && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      settings.reducedMotion = true;
+    }
+  }
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+        reducedMotion: settings.reducedMotion,
+        colorblind: settings.colorblind,
+        practice: settings.practice
+      }));
+      motionUserSet = true;
+    } catch (e) { /* ignore */ }
+  }
+  loadSettings();
+
+  var PROGRESS_KEY = "zerorings.progress";
+  var SKINS = [
+    { id: "cyan", name: "Cyan", at: 0, fill: "#99ffff", glow: "#66ffff" },
+    { id: "solar", name: "Solar", at: 30, fill: "#ffd45a", glow: "#ffaa33" },
+    { id: "ember", name: "Ember", at: 60, fill: "#ff6a3d", glow: "#ff3d1a" },
+    { id: "aurora", name: "Aurora", at: 120, fill: "#5dffc3", glow: "#2affb0" },
+    { id: "void", name: "Voidtouched", at: 180, fill: "#d4c4ff", glow: "#a88cff" }
+  ];
+  var THEMES = [
+    { id: "default", name: "Deep space", at: 0, bg: 0, ring: 0 },
+    { id: "dawn", name: "Dawn", at: 30, bg: 18, ring: 10 },
+    { id: "ember", name: "Ember", at: 60, bg: 32, ring: 20 },
+    { id: "aurora", name: "Aurora", at: 120, bg: -48, ring: -36 },
+    { id: "midnight", name: "Midnight", at: 180, bg: 8, ring: 42 }
+  ];
+  var progress = { skins: ["cyan"], themes: ["default"], skin: "cyan", theme: "default" };
+  var newlyUnlocked = [];
+  function knownBest() {
+    var b = 0;
+    try { b = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { b = 0; }
+    if (typeof best === "number" && best > b) b = best;
+    return b;
+  }
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o.skins) progress.skins = o.skins;
+        if (o.themes) progress.themes = o.themes;
+        if (o.skin) progress.skin = o.skin;
+        if (o.theme) progress.theme = o.theme;
+      }
+    } catch (e) { /* ignore */ }
+    syncUnlocks(knownBest(), false);
+  }
+  function saveProgress() {
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
+  }
+  function currentSkin() {
+    return SKINS.filter(function (x) { return x.id === progress.skin; })[0] || SKINS[0];
+  }
+  function currentTheme() {
+    return THEMES.filter(function (x) { return x.id === progress.theme; })[0] || THEMES[0];
+  }
+  function syncUnlocks(distance, announce) {
+    function add(list, id, name) {
+      if (progress[list].indexOf(id) >= 0) return;
+      progress[list].push(id);
+      if (announce) newlyUnlocked.push(name);
+    }
+    for (var i = 0; i < SKINS.length; i++) {
+      if (distance >= SKINS[i].at) add("skins", SKINS[i].id, SKINS[i].name + " walker");
+    }
+    for (var j = 0; j < THEMES.length; j++) {
+      if (distance >= THEMES[j].at) add("themes", THEMES[j].id, THEMES[j].name + " theme");
+    }
+    saveProgress();
+  }
+  loadProgress();
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var onMq = function () {
+      if (!motionUserSet) {
+        settings.reducedMotion = !!mq.matches;
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  }
+
+  var canvas = document.getElementById("c");
+  var ctx = canvas.getContext("2d");
+  var overlay = document.getElementById("overlay");
+  var card = document.getElementById("card");
+  var elScore = document.getElementById("score");
+  var elDist = document.getElementById("dist");
+  var elHearts = document.getElementById("hearts");
+  var elCombo = document.getElementById("combo");
+  var elNextPrime = document.getElementById("nextprime");
+  var muteBtn = document.getElementById("mute");
+
+  var W = 0, H = 0, DPR = 1, UI = 1, CSSW = 0, CSSH = 0, spacing = 100;
+  var penHover = null; /* {x, y, at} in logical px while an S Pen (or any pen) hovers */
+  var mode = "start";
+  var runMode = "normal";
+  var pendingMode = "normal";
+  var tutDone = false;
+  var dailyDate = "";
+  var patternOffset = 0;
+  var maxCombo = 0;
+  var runNodes = [];
+  var streak = 0, fibPrev = 0, fibLast = 0, knots = [], fray = 0, knotFlash = 0, knotText = "";
+  var zerosHit = 0, zerosPassed = 0, zeroFlash = 0, lastZeroText = "";
+  var tutStep = 0;
+  var overlayShownAt = 0;
+  var primaryAction = null;
+  var best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { best = 0; }
+
+  var pos = 0, dispPos = 0, t = 0, hearts = 3, score = 0, sparks = 0, combo = 0, expectedPrime = 2;
+  var collected = {};
+  var ripples = [];
+  var rippleClock = 0;
+  var flash = 0;
+  var beatIndex = 0;
+  var lastKickBeat = -1;
+  var lastHatHalf = -1;
+  var particles = [];
+  var shake = 0;
+  var shakePhase = 0;
+  var camVel = 0;
+  var beatPulse = 0;
+
+  function spawnBurst(color, count, speed) {
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (0.35 + Math.random()) * speed;
+      particles.push({ x: 0, y: 0,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        life: 0.3 + Math.random() * 0.35,
+        age: 0,
+        color: color,
+        size: 1.8 + Math.random() * 2.8
+      });
+    }
+  }
+  var stars = [];
+  for (var s = 0; s < 110; s++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, d: Math.random() * 0.25 + 0.05 });
+
+  /* ---------- helpers ---------- */
+  function intensity(i) {
+    if (i === 0) return 1;
+    if (runMode === "critical" && ZERO_RING[i] !== undefined) return 5;
+    return PATTERN[(i - 1 + patternOffset) % 6];
+  }
+  function subDigits(n) {
+    var d = "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089";
+    return String(n).split("").map(function (c) { return d.charAt(+c); }).join("");
+  }
+  function zeroText(k) {
+    return "\u03c1" + subDigits(k + 1) + " = \u00bd + " + ZETA_ZEROS[k].toFixed(4) + "i";
+  }
+  function nextZeroIndex() {
+    for (var k = 0; k < ZERO_LIST.length; k++) if (ZERO_LIST[k] > pos) return k;
+    return -1;
+  }
+  function todayISO() {
+    var d = new Date();
+    var mo = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (mo < 10 ? "0" : "") + mo + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function dateSeed(iso) {
+    var h = 2166136261;
+    for (var i = 0; i < iso.length; i++) {
+      h ^= iso.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function dailyOffset(iso) { return dateSeed(iso) % 6; }
+  function resultLine() {
+    return "ZeroRings Daily " + dailyDate + " — Distance " + pos + " — Score " + score + " — Sparks " + sparks + " — Combo x" + (1 + maxCombo);
+  }
+  function isPrime(n) {
+    if (n < 2) return false;
+    if (n % 2 === 0) return n === 2;
+    if (n % 3 === 0) return n === 3;
+    for (var d = 5; d * d <= n; d += 6) {
+      if (n % d === 0 || n % (d + 2) === 0) return false;
+    }
+    return true;
+  }
+  function nextPrime(n) {
+    var x = Math.max(2, n);
+    while (!isPrime(x)) x++;
+    return x;
+  }
+  function hasSpark(i) {
+    return i > 0 && isPrime(i) && !collected[i];
+  }
+  function level() { return Math.floor(pos / 60); }
+  function period() {
+    var p = Math.max(MIN_PERIOD, BASE_PERIOD * Math.pow(0.9, level()));
+    if (settings.practice) p *= 1.5;
+    return p;
+  }
+  function mult() {
+    if (runMode === "critical") return Math.pow(PHI, Math.min(combo, 5));
+    return Math.min(1 + combo, 5);
+  }
+  function multText() {
+    var m = mult();
+    return runMode === "critical" ? m.toFixed(2) : String(m);
+  }
+  function ropeRatio() { return fibPrev > 0 ? fibLast / fibPrev : 0; }
+  function ropeText() { return fibPrev > 0 ? ropeRatio().toFixed(4) + " \u2192 " + PHI.toFixed(4) : "\u2014"; }
+
+  /* ---------- audio (WebAudio only) ---------- */
+  var actx = null, master = null, muted = false;
+  function ensureAudio() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = muted ? 0 : 0.5;
+      master.connect(actx.destination);
+    }
+    if (actx.state === "suspended") actx.resume();
+  }
+  function tone(freq, start, dur, type, vol, slideTo, detune) {
+    if (!actx) return;
+    var o = actx.createOscillator(), g = actx.createGain();
+    var t0 = actx.currentTime + start;
+    o.type = type;
+    if (detune) o.detune.value = detune;
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function soundGold() { tone(1318.5, 0, 0.5, "sine", 0.35); tone(1975.5, 0.02, 0.6, "sine", 0.22); tone(2637, 0.04, 0.4, "sine", 0.1); }
+  function soundAmber() { tone(329.6, 0, 0.35, "triangle", 0.4); tone(494, 0, 0.3, "sine", 0.12); }
+  function soundVoid() { tone(110, 0, 0.35, "sine", 0.7, 38); tone(60, 0, 0.3, "square", 0.12, 30); }
+  function soundCombo(n) {
+    var scale = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093];
+    var count = Math.min(n + 2, scale.length);
+    for (var k = 0; k < count; k++) tone(scale[k], k * 0.07, 0.25, "triangle", 0.3);
+  }
+  function soundZero() {
+    tone(392, 0, 1.1, "sine", 0.28); tone(587.33, 0.04, 1.2, "sine", 0.2);
+    tone(783.99, 0.08, 1.3, "sine", 0.14); tone(1174.66, 0.12, 0.9, "triangle", 0.06);
+  }
+  function soundKnot(n) {
+    var f = 330 * Math.pow(PHI, (n % 3) / 3);
+    tone(f, 0, 0.5, "sine", 0.22); tone(f * PHI, 0.06, 0.6, "sine", 0.16);
+  }
+  /* ---------- humanized backing loop ----------
+     The beat is played the way a person would: the off-beat hat is swung late, every hit has its own loudness
+     (accents on the downbeats, a few ghost notes), each note lands a few milliseconds off the grid, and the
+     tuning drifts a few cents. None of this touches gameplay: the beat clock, the step window (from 0.6 of the
+     beat) and the cue ring use the exact beat, and the sound only ever lands 0 to 14 ms after it. */
+  var SWING = 0.56;              /* the off-beat hat lands at 56% of the beat, not 50% */
+  function rnd2() { return Math.random() * 2 - 1; }
+  function jit(minMs, maxMs) { return (minMs + Math.random() * (maxMs - minMs)) / 1000; }
+  function vary(v, spread) { return v * (1 + rnd2() * spread); }
+  var BASS = [110, 110, 130.81, 98, 110, 146.83, 130.81, 82.41];
+  function soundKick(v, off) {
+    tone(130, off || 0, 0.14, "sine", 0.42 * (v || 1), 38, rnd2() * 12);
+  }
+  function soundHat(vol, off) {
+    var v = vol || 0.045;
+    tone(7200, off || 0, 0.03, "square", v, 0, rnd2() * 25);
+    tone(4800, off || 0, 0.025, "square", v * 0.5, 0, rnd2() * 25);
+  }
+  function soundBass(i, v, off) {
+    var f = BASS[i % BASS.length], dt = rnd2() * 9;
+    tone(f, off || 0, 0.28, "triangle", 0.16 * (v || 1), 0, dt);
+    tone(f * 2, (off || 0) + 0.01, 0.12, "sine", 0.04 * (v || 1), 0, dt);
+  }
+  var ghostBeat = -1;
+  function tickBacking() {
+    if (mode !== "play" || !actx) return;
+    var per = period();
+    if (t < 50 && lastKickBeat !== beatIndex) {
+      lastKickBeat = beatIndex;
+      var accent = beatIndex % 4 === 0 ? 1.18 : beatIndex % 2 === 0 ? 1.0 : 0.88;
+      soundKick(vary(accent, 0.12), jit(0, 6));
+      soundBass(beatIndex, vary(beatIndex % 8 === 7 ? 0.8 : 1, 0.15), jit(3, 12));   /* bass sits a little behind the kick */
+      soundHat(vary(0.05 * accent, 0.3), jit(2, 10));
+      if (beatIndex % 4 === 0) tone(330, jit(2, 8), 0.18, "sine", vary(0.06, 0.2), 0, rnd2() * 8);
+      ghostBeat = Math.random() < 0.3 ? beatIndex : -1;
+    }
+    if (t >= per * SWING && lastHatHalf !== beatIndex) {
+      lastHatHalf = beatIndex;
+      soundHat(vary(0.035, 0.35), jit(0, 8));
+    }
+    if (ghostBeat === beatIndex && t >= per * 0.8) {
+      ghostBeat = -1;
+      soundHat(vary(0.016, 0.3), jit(0, 8));   /* a quiet ghost hat late in the beat */
+    }
+  }
+  muteBtn.addEventListener("click", function () {
+    ensureAudio();
+    muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 0.5;
+    muteBtn.textContent = muted ? "Sound: off" : "Sound: on";
+    muteBtn.blur();
+  });
+  document.getElementById("settingsBtn").addEventListener("click", function () {
+    showSettings();
+    document.getElementById("settingsBtn").blur();
+  });
+
+  /* ---------- HUD ---------- */
+  function updateHud() {
+    elScore.textContent = score;
+    elDist.textContent = pos;
+    var h = "";
+    for (var k = 0; k < 3; k++) h += k < hearts ? "\u2665" : "\u2661";
+    elHearts.textContent = h;
+    elCombo.textContent = combo + " (x" + multText() + ")";
+    var rl = document.getElementById("ropelabel");
+    if (rl) rl.textContent = ropeText();
+    elNextPrime.textContent = expectedPrime;
+    var mh = document.getElementById("modehud");
+    var ml = document.getElementById("modelabel");
+    if (mh && ml) {
+      if (runMode === "daily") { mh.style.display = ""; ml.textContent = "Daily " + dailyDate; }
+      else if (runMode === "critical") { mh.style.display = ""; ml.textContent = "Critical Line"; }
+      else { mh.style.display = "none"; ml.textContent = ""; }
+    }
+    var zh = document.getElementById("zerohud"), zl = document.getElementById("zerolabel");
+    if (zh && zl) {
+      if (runMode === "critical") {
+        var nk = nextZeroIndex();
+        zh.style.display = "";
+        zl.textContent = nk >= 0 ? zeroText(nk) : "all 100 passed";
+      } else { zh.style.display = "none"; zl.textContent = ""; }
+    }
+  }
+
+  /* ---------- game logic ---------- */
+  function resetGame() {
+    pos = 0; dispPos = 0; t = 0; hearts = 3; score = 0; sparks = 0; combo = 0; expectedPrime = 2; maxCombo = 0;
+    runNodes = [];
+    streak = 0; fibPrev = 0; fibLast = 0; knots = []; fray = 0; knotFlash = 0; knotText = "";
+    rope.ready = false;
+    zerosHit = 0; zerosPassed = 0; zeroFlash = 0; lastZeroText = "";
+    collected = {}; ripples = []; rippleClock = 0; flash = 0;
+    particles = []; shake = 0; shakePhase = 0; camVel = 0; beatPulse = 0;
+    newlyUnlocked = [];
+    beatIndex = 0; lastKickBeat = -1; lastHatHalf = -1;
+    updateHud();
+  }
+
+  function step(onBeat) {
+    var next = pos + 1;
+    if (intensity(next) === 0 && onBeat) next++;
+    land(next, onBeat);
+  }
+
+  function land(i, onBeat) {
+    pos = i;
+    t = 0;
+    beatIndex++;
+    if (!settings.reducedMotion) ropeKick(onBeat ? -2.2 : 3, 0);
+    syncUnlocks(Math.max(pos, best), true);
+    lastHatHalf = -1;
+    var inten = intensity(i);
+    if (!onBeat) combo = 0;
+    if (onBeat && inten !== 0) {
+      streak++;
+      if (FIBS.indexOf(streak) >= 0) {
+        if (fibLast > 0) fibPrev = fibLast;
+        fibLast = streak;
+        knots.push({ fib: streak, ring: i });
+        runNodes.push({ type: "knot", ring: i, v: streak });
+        score += streak;
+        knotFlash = 1;
+        knotText = "Golden Knot \u00b7 " + streak;
+        soundKnot(knots.length);
+      }
+    } else {
+      if (streak >= 2) { fray = 1; ropeFray(); }
+      streak = 0; fibPrev = 0; fibLast = 0;
+    }
+    if (inten === 5) {
+      var zk = ZERO_RING[i];
+      zerosPassed++;
+      lastZeroText = zeroText(zk);
+      if (onBeat) {
+        zerosHit++;
+        runNodes.push({ type: "zero", ring: i, v: zk });
+        score += Math.round(ZERO_BONUS * mult());
+        zeroFlash = 1;
+        soundZero();
+        if (!settings.reducedMotion) spawnBurst("#e6dcff", 30, 300);
+      }
+    }
+    if (inten === 0) {
+      hearts--; combo = 0; flash = 1;
+      if (!settings.reducedMotion) shake = 1;
+      soundVoid();
+    } else {
+      var spark = hasSpark(i);
+      if (spark) {
+        collected[i] = true; sparks++;
+        runNodes.push({ type: "spark", ring: i, v: i });
+        if (onBeat && i === expectedPrime) { combo++; if (combo > maxCombo) maxCombo = combo; }
+        if (i >= expectedPrime) expectedPrime = nextPrime(i + 1);
+        if (!settings.reducedMotion) spawnBurst("hsl(" + (170 + level() * 14) + ",100%,75%)", 20, 280);
+      }
+      score += Math.round(POINTS[inten] * mult());
+      if (spark && combo >= 1) soundCombo(combo);
+      else if (inten === 4) soundGold();
+      else if (inten === 3) soundAmber();
+      if (inten === 4 && !settings.reducedMotion) spawnBurst("hsl(" + (48 + level() * 14) + ",100%,62%)", 24, 260);
+    }
+    ripples.push({ age: 0 });
+    updateHud();
+    if (hearts <= 0) gameOver();
+  }
+
+  function playerInput(stamp) {
+    if (mode !== "play") return;
+    ensureAudio();
+    var tNow = t;
+    if (typeof stamp === "number" && stamp > 0) {
+      /* time since the last frame advanced t; ignore odd clocks and cap at one beat */
+      var ahead = stamp - last;
+      if (ahead > 0 && ahead < 100) tNow = Math.min(t + ahead, period() - 0.001);
+    }
+    step(tNow >= WINDOW_START * period());
+  }
+
+  var overNewBest = false;
+  function gameOver() {
+    mode = "over";
+    overNewBest = pos > best;
+    if (overNewBest) {
+      best = pos;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* storage unavailable */ }
+    }
+    showOverScreen();
+  }
+  function showOverScreen() {
+    mode = "over";
+    var extra = "";
+    if (runMode === "daily") {
+      extra = '<p class="result" id="resultLine">' + resultLine() + "</p>" +
+        '<button id="copyResult" class="alt" type="button">Copy result</button>' +
+        '<div id="copyStatus"></div>';
+    }
+    showOverlay(
+      "<h2>Game Over</h2>" +
+      '<div class="stat">Distance: <b>' + pos + "</b></div>" +
+      '<div class="stat">Score: <b>' + score + "</b></div>" +
+      '<div class="stat">Sparks: <b>' + sparks + "</b></div>" +
+      (runMode === "critical" ? '<div class="stat">Zero Nodes on the beat: <b>' + zerosHit + "</b> of " + zerosPassed + "</div>" : "") +
+      '<div class="stat">Best distance: <b>' + best + "</b>" + (overNewBest ? " (new best!)" : "") + "</div>" +
+      (newlyUnlocked.length ? '<p id="unlockNote">Unlocked: ' + newlyUnlocked.join(", ") + "</p>" : "") +
+      extra +
+      '<canvas id="webCanvas" aria-label="Node web of this run"></canvas>' +
+      '<div class="row"><button id="primary" type="button">Restart</button>' +
+      '<button id="saveWeb" class="alt" type="button">Save image</button>' +
+      '<button id="menu" class="alt" type="button">Menu</button></div>' +
+      '<div id="saveStatus" style="font-size:13px;opacity:.7;min-height:1em"></div>',
+      function () { enterPlay(runMode); }
+    );
+    card.className = "wide";
+    drawNodeWeb(document.getElementById("webCanvas"));
+    var sw = document.getElementById("saveWeb");
+    if (sw) sw.addEventListener("click", saveNodeWeb);
+  }
+  /* ---------- sunflower node web ----------
+     Every node of the run (Zero Nodes landed on the beat, Golden Knots, prime sparks) is placed like a seed in a
+     sunflower head: node n sits at angle n x 137.507764 degrees (the golden angle) and radius c x sqrt(n), so the
+     nodes pack evenly and Fibonacci spirals appear. The run seeds the starting rotation and the handedness.
+     The head grows outward from ZERO in an animation, and the golden rope links the nodes in the order they
+     were collected, hanging between them. */
+  var GOLDEN_ANGLE = 137.507764 * Math.PI / 180;
+  function webLayout(cw, ch, n) {
+    var seed = (pos * 7919 + score * 31 + n) | 0;
+    var rot0 = hash3(seed, 1, 2) * Math.PI * 2, dir = hash3(seed, 3, 4) < 0.5 ? 1 : -1;
+    var c = 0.42 * Math.min(cw, ch) / Math.sqrt(Math.max(n, 16));
+    var cx = cw / 2, cy = ch / 2 + ch * 0.03, pts = [];
+    for (var i = 1; i <= n; i++) {
+      var th = rot0 + dir * i * GOLDEN_ANGLE, r = c * Math.sqrt(i);
+      pts.push({ x: cx + Math.cos(th) * r, y: cy + Math.sin(th) * r, r: r, th: th, n: i });
+    }
+    return { cx: cx, cy: cy, c: c, pts: pts, rot0: rot0, dir: dir };
+  }
+  var webAnim = { t0: 0, raf: 0, cv: null, prog: 1 };
+  function easeOut(p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); }
+  function easeBack(p) { p = Math.max(0, Math.min(1, p)); var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  /* Paint the node web onto canvas context c (logical size cw x ch, scale d). prog 0..1 is how far it has grown. */
+  function renderNodeWeb(c, cw, ch, d, prog, forSave) {
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.globalAlpha = 1;
+    c.fillStyle = "#07061a"; c.fillRect(0, 0, cw, ch);
+    var seed = pos * 7919 + score;
+    for (var sI = 0; sI < 90; sI++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var sx = (seed % 10000) / 10000 * cw;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var sy = (seed % 10000) / 10000 * ch;
+      c.fillStyle = "rgba(220,225,255," + (0.15 + (sI % 5) * 0.08) + ")";
+      c.fillRect(sx, sy, 1.3, 1.3);
+    }
+    var nodes = runNodes, N = nodes.length, L = webLayout(cw, ch, N);
+    var tScale = Math.max(cw, ch) / 700;
+    // growth timing: node i appears at tAt(i) of the animation and then eases out to its place
+    function tAt(i) { return (i - 1) / Math.max(1, N) * 0.82; }
+    function grown(i) { return easeBack((prog - tAt(i)) / 0.18); }
+    function place(i) {
+      var pt = L.pts[i - 1], g = grown(i);
+      return { x: L.cx + (pt.x - L.cx) * g, y: L.cy + (pt.y - L.cy) * g, g: g, p: pt };
+    }
+    // faint spiral threads: each seed to the one 8 later (a Fibonacci neighbour), so the sunflower spirals show
+    c.lineCap = "round";
+    for (var i = 1; i + 8 <= N; i++) {
+      var a1 = place(i), b1 = place(i + 8);
+      if (a1.g <= 0.05 || b1.g <= 0.05) continue;
+      inkLine(c, [{ x: a1.x, y: a1.y }, { x: (a1.x + b1.x) / 2, y: (a1.y + b1.y) / 2 }, { x: b1.x, y: b1.y }], 0.9 * tScale, 7000 + i, "rgba(170,180,240,.16)");
+    }
+    // golden rope: ZERO -> node 1 -> node 2 ..., hanging in a soft sag between nodes
+    var prev = { x: L.cx, y: L.cy, g: 1 };
+    for (var j = 1; j <= N; j++) {
+      var q = place(j);
+      if (q.g <= 0.02) break;
+      var len = Math.hypot(q.x - prev.x, q.y - prev.y), sag = len * 0.2;
+      var seg = [];
+      for (var k = 0; k <= 10; k++) {
+        var u = k / 10;
+        seg.push({ x: prev.x + (q.x - prev.x) * u, y: prev.y + (q.y - prev.y) * u + sag * 4 * u * (1 - u) });
+      }
+      inkLine(c, seg, 1.7 * tScale, 7500 + j, "rgba(255,206,84,.8)");
+      prev = q;
+    }
+    // ZERO at the heart
+    inkRing(c, L.cx, L.cy, 8 * tScale, 2 * tScale, 7999, "#fff", 0, "#fff");
+    // nodes
+    for (var m = 1; m <= N; m++) {
+      var nd = nodes[m - 1], pq = place(m), sc = Math.max(0, pq.g) * tScale;
+      if (sc <= 0.02) continue;
+      if (nd.type === "zero") {
+        inkRing(c, pq.x, pq.y, 8 * sc, 2.2 * sc, 8000 + m, "#efe6ff", 0);
+        inkRing(c, pq.x, pq.y, 2.8 * sc, 1 * sc, 8300 + m, "#efe6ff", 0, "#efe6ff");
+        c.fillStyle = "#efe6ff"; c.font = Math.round(11 * sc) + "px sans-serif"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+        c.fillText("\u03c1" + subDigits(nd.v + 1), pq.x, pq.y - 12 * sc);
+      } else if (nd.type === "knot") {
+        inkRing(c, pq.x, pq.y, (3 + Math.min(6, Math.log(nd.v + 1) * 1.5)) * sc, 1 * sc, 8000 + m, "#ffd45a", 0, "#ffd45a");
+      } else {
+        var r = 5.5 * sc, pts8 = [];
+        for (var v = 0; v < 8; v++) { var an = v * Math.PI / 4 - Math.PI / 2, rr = (v % 2 ? 0.3 : 1) * r * (1 + (hash3(m, v, 5) - 0.5) * 0.18); pts8.push([pq.x + Math.cos(an) * rr, pq.y + Math.sin(an) * rr]); }
+        c.fillStyle = "#7ff5d4"; c.beginPath();
+        for (var v2 = 0; v2 < 8; v2++) { if (v2 === 0) c.moveTo(pts8[0][0], pts8[0][1]); else c.lineTo(pts8[v2][0], pts8[v2][1]); }
+        c.closePath(); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+    paperOver(c, Math.round(cw * d), Math.round(ch * d));
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.fillStyle = "rgba(232,236,255,.85)"; c.font = "600 " + Math.round(13 * tScale) + "px sans-serif"; c.textAlign = "left"; c.textBaseline = "top";
+    var title = "ZeroRings \u00b7 " + (runMode === "critical" ? "Critical Line" : runMode === "daily" ? "Daily " + dailyDate : "Normal") +
+      " \u00b7 distance " + pos + " \u00b7 score " + score;
+    c.fillText(title, 12 * tScale, 10 * tScale);
+    c.font = Math.round(11 * tScale) + "px sans-serif"; c.fillStyle = "rgba(232,236,255,.6)";
+    var nz = 0, nk = 0, ns = 0;
+    for (var cI = 0; cI < N; cI++) { if (nodes[cI].type === "zero") nz++; else if (nodes[cI].type === "knot") nk++; else ns++; }
+    c.fillText(N ? N + " nodes: " + nz + " Zero Nodes, " + nk + " Golden Knots, " + ns + " prime sparks" : "No nodes collected this run", 12 * tScale, 28 * tScale);
+    return L;
+  }
+  /* Set up the on-screen web canvas and grow it. Resizes repaint at the current growth. */
+  function drawNodeWeb(cv, replay) {
+    if (!cv) return;
+    var cw = cv.clientWidth || 640, ch = cv.clientHeight || 400;
+    var d = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(cw * d); cv.height = Math.round(ch * d);
+    cv.setAttribute("data-nodes", runNodes.map(function (n) { return n.type + n.ring; }).join(","));
+    cv.setAttribute("aria-label", "Node web of this run: " + runNodes.length + " nodes laid out like a sunflower on the golden rope");
+    var c = cv.getContext("2d");
+    if (webAnim.raf) cancelAnimationFrame(webAnim.raf);
+    webAnim.cv = cv;
+    var dur = Math.max(1600, Math.min(3400, 1400 + runNodes.length * 35));
+    if (replay !== false && !settings.reducedMotion) { webAnim.t0 = performance.now(); webAnim.prog = 0; }
+    else if (settings.reducedMotion) webAnim.prog = 1;
+    function paint() {
+      if (webAnim.cv !== cv || !document.body.contains(cv)) return;
+      var L = renderNodeWeb(c, cw, ch, d, webAnim.prog);
+      cv._pts = L.pts.map(function (q) { return { x: q.x / cw, y: q.y / ch, r: q.r, th: q.th, n: q.n }; });
+      cv._center = { x: L.cx / cw, y: L.cy / ch }; cv._c = L.c;
+      cv.setAttribute("data-grown", webAnim.prog >= 1 ? "1" : "0");
+    }
+    function tick(now) {
+      if (webAnim.cv !== cv || !document.body.contains(cv)) return;
+      webAnim.prog = Math.min(1, (now - webAnim.t0) / dur);
+      paint();
+      if (webAnim.prog < 1) webAnim.raf = requestAnimationFrame(tick); else webAnim.raf = 0;
+    }
+    if (webAnim.prog < 1) webAnim.raf = requestAnimationFrame(tick); else paint();
+  }
+  /* Save image: always the fully grown web, drawn fresh at 1920x1200, whatever the on-screen animation is doing. */
+  function saveNodeWeb() {
+    var st = document.getElementById("saveStatus");
+    var name = "zerorings-web-" + todayISO() + "-d" + pos + ".png";
+    var off = document.createElement("canvas");
+    off.width = 1920; off.height = 1200;
+    var oc = off.getContext("2d");
+    renderNodeWeb(oc, 1920, 1200, 1, 1, true);
+    function go(url, revoke) {
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      if (revoke) setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      if (st) st.textContent = "Saved " + name;
+    }
+    try {
+      if (off.toBlob) off.toBlob(function (b) { if (b) go(URL.createObjectURL(b), true); else go(off.toDataURL("image/png"), false); }, "image/png");
+      else go(off.toDataURL("image/png"), false);
+    } catch (e) { if (st) st.textContent = "Could not save the image here."; }
+  }
+
+  /* ---------- screens ---------- */
+  var TUT = [
+    "<b>Step.</b> Tap, click or press Space to step your ring-walker to the next ring, moving outward from ZERO.",
+    "<b>Ride the beat.</b> A cue ring closes in on the next ring. When it turns bright, step: that is on the beat. Gold rings give 10, amber 5, pale blue is safe. Prime-numbered rings (2, 3, 5, 7, 11…) hold a spark. Collect them on the beat, in order, to grow your combo. A missed beat or a void resets it. Unbroken on-beat streaks pull the Golden Rope tight and tie a Golden Knot at every Fibonacci count (1, 2, 3, 5, 8\u2026).",
+    "<b>Mind the void.</b> A dark ring costs 1 of your 3 hearts. An on-the-beat step leaps over a void. An early step, or letting the beat pass, lands you on it. Every 60 rings the tempo rises."
+  ];
+
+  function showOverlay(html, action) {
+    card.innerHTML = html;
+    card.className = "";
+    overlay.style.display = "flex";
+    overlayShownAt = performance.now();
+    primaryAction = action;
+    var b = document.getElementById("primary");
+    if (b) b.addEventListener("click", function () { runPrimary(true); });
+    var d = document.getElementById("daily");
+    if (d) d.addEventListener("click", function () { beginRequested("daily"); });
+    var cl = document.getElementById("critical");
+    if (cl) cl.addEventListener("click", function () { beginRequested("critical"); });
+    var m = document.getElementById("menu");
+    if (m) m.addEventListener("click", function () { showStart(); });
+    var c = document.getElementById("copyResult");
+    if (c) c.addEventListener("click", function () { copyResultText(); });
+    var os = document.getElementById("openSettings");
+    if (os) os.addEventListener("click", function () { showSettings(); });
+    var oc = document.getElementById("openCosmetics");
+    if (oc) oc.addEventListener("click", function () { showCosmetics(); });
+  }
+  function hideOverlay() { overlay.style.display = "none"; primaryAction = null; }
+  function runPrimary(fromClick) {
+    if (!primaryAction) return;
+    if (!fromClick && performance.now() - overlayShownAt < 500) return;
+    ensureAudio();
+    primaryAction();
+  }
+
+  function enterPlay(which) {
+    runMode = (which === "daily" || which === "critical") ? which : "normal";
+    dailyDate = runMode === "daily" ? todayISO() : "";
+    patternOffset = runMode === "daily" ? dailyOffset(dailyDate) : 0;
+    resetGame();
+    hideOverlay();
+    mode = "play";
+    ensureAudio();
+  }
+  function beginRequested(which) {
+    pendingMode = (which === "daily" || which === "critical") ? which : "normal";
+    if (!tutDone) { tutStep = 0; showTutorial(); }
+    else startPending();
+  }
+  function copyResultText() {
+    var text = resultLine();
+    var status = document.getElementById("copyStatus");
+    function ok() { if (status) status.textContent = "Copied."; }
+    function fail() { if (status) status.textContent = "Select the line and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(fail);
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      var copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (copied) ok(); else fail();
+    } catch (e) { fail(); }
+  }
+  function closeSettings() {
+    hideOverlay();
+    if (settingsReturn === "play") mode = "play";
+    else if (settingsReturn === "over") showOverScreen();
+    else showStart();
+  }
+  function showSettings() {
+    if (mode === "tutorial") return;
+    settingsReturn = (mode === "play" || mode === "over" || mode === "settings") ? mode : "start";
+    if (settingsReturn === "play") mode = "settings";
+    showOverlay(
+      "<h2>Settings</h2>" +
+      '<label class="opt"><input type="checkbox" id="set-motion"' + (settings.reducedMotion ? " checked" : "") + "> Reduced motion</label>" +
+      '<label class="opt"><input type="checkbox" id="set-cb"' + (settings.colorblind ? " checked" : "") + "> Colorblind-safe rings (shapes and palette)</label>" +
+      '<label class="opt"><input type="checkbox" id="set-practice"' + (settings.practice ? " checked" : "") + "> Practice tempo (slower beats)</label>" +
+      "<p>These settings are saved on this device. Reduced motion also turns on automatically when your system asks for it, unless you change it here.</p>" +
+      '<button id="primary" type="button">Back</button>',
+      function () { closeSettings(); }
+    );
+    function bind(id, key) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        settings[key] = el.checked;
+        saveSettings();
+      });
+    }
+    bind("set-motion", "reducedMotion");
+    bind("set-cb", "colorblind");
+    bind("set-practice", "practice");
+  }
+  function showCosmetics() {
+    function buttons(list, kind, equipped) {
+      var html = '<div class="grid">';
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        var has = progress[kind].indexOf(item.id) >= 0;
+        var on = equipped === item.id ? " on" : "";
+        if (has) {
+          html += '<button type="button" class="pick' + on + '" data-kind="' + kind + '" data-id="' + item.id + '">' + item.name + (item.at ? " · " + item.at : "") + "</button>";
+        } else {
+          html += '<button type="button" class="pick" disabled>Locked · distance ' + item.at + "</button>";
+        }
+      }
+      return html + "</div>";
+    }
+    showOverlay(
+      "<h2>Cosmetics</h2>" +
+      "<h3>Walker</h3>" + buttons(SKINS, "skins", progress.skin) +
+      "<h3>Ring theme</h3>" + buttons(THEMES, "themes", progress.theme) +
+      "<p>Reach the listed distance (best or in a run) to unlock. Choices are saved on this device.</p>" +
+      '<button id="primary" type="button">Back</button>',
+      function () { showStart(); }
+    );
+    var picks = card.querySelectorAll("button.pick[data-id]");
+    for (var i = 0; i < picks.length; i++) {
+      picks[i].addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        var kind = btn.getAttribute("data-kind");
+        var id = btn.getAttribute("data-id");
+        if (kind === "skins") progress.skin = id;
+        else progress.theme = id;
+        saveProgress();
+        showCosmetics();
+      });
+    }
+  }
+  function startPending() {
+    if (pendingMode === "critical") showCriticalIntro();
+    else enterPlay(pendingMode);
+  }
+  function showCriticalIntro() {
+    mode = "tutorial";
+    showOverlay(
+      '<div class="step">Critical Line</div>' +
+      "<p>The Riemann hypothesis, still unproven, says every nontrivial zero of the zeta function has real part \u00bd, so it lies on the critical line Re(s) = \u00bd.</p>" +
+      "<p>Here the ring line is that line: ring <i>n</i> stands for s = \u00bd + <i>n</i>i. Each <b>Zero Node</b> sits where one of the first 100 real, computed zeros falls, so the gaps you walk are the real gaps between zeros. Land on one on the beat for a big bonus. In this mode the combo multiplier grows by powers of the Golden Rope Ratio \u03c6 \u2248 1.618. The game illustrates the zeros; it does not prove anything.</p>" +
+      '<button id="primary" type="button">Walk the line</button>',
+      function () { enterPlay("critical"); }
+    );
+  }
+  function showStart() {
+    mode = "start";
+    runMode = "normal";
+    patternOffset = 0;
+    dailyDate = "";
+    updateHud();
+    showOverlay(
+      "<h1>ZeroRings</h1>" +
+      "<p>Walk outward from ZERO along a line of glowing rings. Step on the beat, collect the gold, dodge the void.</p>" +
+      '<div class="row"><button id="primary" type="button">Play</button>' +
+      '<button id="daily" class="alt" type="button">Daily Ring — ' + todayISO() + "</button>" +
+      '<button id="critical" class="alt" type="button">Critical Line</button>' +
+      '<button id="openSettings" class="alt" type="button">Settings</button>' +
+      '<button id="openCosmetics" class="alt" type="button">Cosmetics</button></div>',
+      function () { beginRequested("normal"); }
+    );
+  }
+  function showTutorial() {
+    mode = "tutorial";
+    var last = tutStep === TUT.length - 1;
+    showOverlay(
+      '<div class="step">How to play: step ' + (tutStep + 1) + " of 3</div>" +
+      "<p>" + TUT[tutStep] + "</p>" +
+      '<button id="primary" type="button">' + (last ? "Start" : "Next") + "</button>",
+      function () {
+        if (last) { tutDone = true; startPending(); }
+        else { tutStep++; showTutorial(); }
+      }
+    );
+  }
+
+  /* ---------- input ---------- */
+  /* Pointer Events: finger, mouse, and S Pen all tap anywhere on the play field.
+     The event's own timestamp is used, so a tap between two 120 Hz frames is judged
+     when it happened, not when the next frame runs. */
+  canvas.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "pen") penHover = null;
+    playerInput(e.timeStamp);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "pen") return;
+    if (e.buttons === 0) penHover = { x: e.clientX / UI, y: e.clientY / UI, at: performance.now() };
+  });
+  canvas.addEventListener("pointerleave", function (e) { if (e.pointerType === "pen") penHover = null; });
+  canvas.addEventListener("pointercancel", function () { penHover = null; });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  window.addEventListener("keydown", function (e) {
+    if (e.code !== "Space") return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (mode === "play") playerInput(e.timeStamp); else runPrimary(false);
+  });
+  window.addEventListener("keyup", function (e) { if (e.code === "Space") e.preventDefault(); });
+
+  /* ---------- rendering ---------- */
+  /* Size the canvas to the window at the real device pixel ratio, and pick a UI scale
+     from the short side so a ~14.6in tablet gets big, readable rings and buttons.
+     Runs on every resize, orientation change, split-screen or DeX window change. */
+  var MAX_BACKING_PIXELS = 16e6;
+  function resize() {
+    var cw = Math.max(1, window.innerWidth), ch = Math.max(1, window.innerHeight);
+    var dpr = window.devicePixelRatio || 1;
+    if (cw * ch * dpr * dpr > MAX_BACKING_PIXELS) dpr = Math.sqrt(MAX_BACKING_PIXELS / (cw * ch));
+    var ui = Math.max(1, Math.min(2.2, Math.min(cw, ch) / 720));
+    if (cw === CSSW && ch === CSSH && dpr === DPR && ui === UI) return;
+    CSSW = cw; CSSH = ch; DPR = dpr; UI = ui;
+    W = cw / UI; H = ch / UI;
+    canvas.width = Math.round(cw * DPR); canvas.height = Math.round(ch * DPR);
+    ctx.setTransform(DPR * UI, 0, 0, DPR * UI, 0, 0);
+    spacing = Math.max(64, Math.min(110, W / 6));
+    document.documentElement.style.setProperty("--ui", UI.toFixed(3));
+    document.documentElement.setAttribute("data-ui", UI.toFixed(2));
+    rope.ready = false;
+    if (mode === "over") { var wc = document.getElementById("webCanvas"); if (wc) drawNodeWeb(wc, false); }
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(document.documentElement);
+  /* devicePixelRatio changes (moving a DeX window to another display, browser zoom) */
+  (function watchDpr() {
+    if (!window.matchMedia) return;
+    var mq = window.matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)");
+    var on = function () { resize(); watchDpr(); };
+    if (mq.addEventListener) mq.addEventListener("change", on, { once: true });
+  })();
+
+
+  /* ---------- hand-drawn ink helpers ----------
+     Everything the player sees is drawn as an inked stroke: a seeded wobble that never
+     changes for a given ring, an uneven line width, and a "line boil" that re-jitters the
+     line about ten times a second (animation "on twos"). With reduced motion the boil
+     stops (boilTick stays 0) and only the fixed wobble remains. */
+  var BOIL_HZ = 10;
+  var boilTick = 0;
+  function hash3(a, b, c) {
+    var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function smoothClosed(g, xs, ys) {
+    var n = xs.length;
+    g.moveTo((xs[n - 1] + xs[0]) / 2, (ys[n - 1] + ys[0]) / 2);
+    for (var i = 0; i < n; i++) {
+      var j = (i + 1) % n;
+      g.quadraticCurveTo(xs[i], ys[i], (xs[i] + xs[j]) / 2, (ys[i] + ys[j]) / 2);
+    }
+    g.closePath();
+  }
+  /* shape: 0 = circle, otherwise {n: sides, rot: radians, k: size factor} for the colorblind shapes */
+  function shapeR(th, shape) {
+    if (!shape) return 1;
+    var seg = Math.PI * 2 / shape.n;
+    var a = (((th - shape.rot) % seg) + seg) % seg - seg / 2;
+    return shape.k * Math.cos(Math.PI / shape.n) / Math.cos(a);
+  }
+  /* A hand-drawn loop. fill (optional) paints the inside first. The loop is a ribbon of uneven width
+     around a wobbling centre line, plus a thin second pass drawn over part of it, like a pen that was
+     lifted and came back. Colour comes from color. */
+  function inkRingCore(g, cx, cy, rad, width, seed, color, shape, fill, still) {
+    var n = shape ? 48 : Math.max(48, Math.min(160, Math.round(rad * 0.5 / 12) * 12));
+    if (shape) n = 48;
+    var bl = still ? 0 : boilTick, amp = rad * 0.028 + 0.5;
+    var ph2 = hash3(seed, 2, 0) * 6.283, ph3 = hash3(seed, 3, 0) * 6.283, ph4 = hash3(seed, 4, 0) * 6.283;
+    var pw1 = hash3(seed, 5, 0) * 6.283, pw2 = hash3(seed, 6, 0) * 6.283;
+    if (bl) { ph2 += hash3(seed, 12, bl) * 0.8; ph3 += hash3(seed, 13, bl) * 0.8; ph4 += hash3(seed, 14, bl) * 0.8; }
+    var ox = [], oy = [], ix = [], iy = [], cxs = [], cys = [];
+    for (var k = 0; k < n; k++) {
+      var th = k / n * 6.2832, c = Math.cos(th), sn = Math.sin(th);
+      var r = rad * shapeR(th, shape) + amp * (Math.sin(2 * th + ph2) * 0.9 + Math.sin(3 * th + ph3) * 0.5 + Math.sin(4 * th + ph4) * 0.3);
+      if (bl) r += (hash3(seed, k, bl) - 0.5) * (rad * 0.014 + 0.4);
+      var w = width * (1 + 0.32 * Math.sin(2 * th + pw1) + 0.2 * Math.sin(5 * th + pw2));
+      if (bl) w *= 1 + (hash3(seed, k + 99, bl) - 0.5) * 0.22;
+      w = Math.max(0.6, w);
+      ox.push(cx + c * (r + w / 2)); oy.push(cy + sn * (r + w / 2));
+      ix.push(cx + c * (r - w / 2)); iy.push(cy + sn * (r - w / 2));
+      cxs.push(cx + c * r); cys.push(cy + sn * r);
+    }
+    if (fill) {
+      g.fillStyle = fill; g.beginPath(); smoothClosed(g, cxs, cys); g.fill();
+    }
+    g.fillStyle = color;
+    g.beginPath(); smoothClosed(g, ox, oy); smoothClosed(g, ix, iy);
+    g.fill("evenodd");
+    if (still) return;
+    /* ink pooled where the pen touched down */
+    if (width >= 2.4) { g.beginPath(); g.arc(cxs[0], cys[0], width * (0.62 + hash3(seed, 9, 0) * 0.25), 0, 6.2832); g.fill(); }
+    /* the pen coming back: a thin second pass over about a third of the loop, slightly off */
+    var a0 = hash3(seed, 7, 0) * n, len = Math.round(n * 0.34), off = rad * 0.025 + 0.8;
+    var sg = hash3(seed, 8, 0) < 0.5 ? -1 : 1;
+    var prevAlpha = g.globalAlpha;
+    g.globalAlpha = prevAlpha * 0.55;
+    g.strokeStyle = color; g.lineWidth = Math.max(0.8, width * 0.28); g.lineCap = "round";
+    g.beginPath();
+    for (var q = 0; q <= len; q++) {
+      var kk = Math.floor(a0 + q) % n, f = q / len, tap = Math.sin(f * Math.PI);
+      var th2 = kk / n * 6.2832;
+      var rr = Math.hypot(cxs[kk] - cx, cys[kk] - cy) + sg * off * tap;
+      var px = cx + Math.cos(th2) * rr, py = cy + Math.sin(th2) * rr;
+      if (q === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke();
+    g.globalAlpha = prevAlpha;
+  }
+  /* Ink on paper has no glow. Heavier lines and filled shapes get a soft, uneven bleed instead: a wider, fainter,
+     unevenly wobbling ribbon under the line, fixed in place so it does not boil. */
+  function inkRing(g, cx, cy, rad, width, seed, color, shape, fill) {
+    if (width >= 2.2 || fill) {
+      var pa = g.globalAlpha;
+      g.globalAlpha = pa * 0.14;
+      inkRingCore(g, cx, cy, rad, Math.min(Math.max(width * 2.2, 4.5), width + 5), seed + 500, color, shape, null, true);
+      g.globalAlpha = pa;
+    }
+    inkRingCore(g, cx, cy, rad, width, seed, color, shape, fill, false);
+  }
+  /* A hand-drawn open line through points [{x,y}]: wobbling normals, uneven width, tapered ends. */
+  function inkLine(g, pts, width, seed, color) {
+    var n = pts.length;
+    if (n < 2) return;
+    var lx = [], ly = [], rx = [], ry = [], bl = boilTick;
+    var p1 = hash3(seed, 1, 0) * 6.283, p2 = hash3(seed, 2, 0) * 6.283;
+    for (var j = 0; j < n; j++) {
+      var a = pts[Math.max(0, j - 1)], b = pts[Math.min(n - 1, j + 1)];
+      var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      var nx = -dy / d, ny = dx / d;
+      var u = j / (n - 1);
+      var taper = 0.55 + 0.45 * Math.min(1, Math.min(u, 1 - u) * 6);
+      var w = Math.max(0.5, width * taper * (1 + 0.3 * Math.sin(j * 0.8 + p1) + 0.18 * Math.sin(j * 2.1 + p2)));
+      var jit = bl ? (hash3(seed, j, bl) - 0.5) * (width * 0.6 + 0.6) : 0;
+      if (bl) w *= 1 + (hash3(seed, j + 77, bl) - 0.5) * 0.2;
+      var cx = pts[j].x + nx * jit, cy = pts[j].y + ny * jit;
+      lx.push(cx + nx * w / 2); ly.push(cy + ny * w / 2);
+      rx.push(cx - nx * w / 2); ry.push(cy - ny * w / 2);
+    }
+    if (width >= 2.6) {
+      var pb = g.globalAlpha; g.globalAlpha = pb * 0.14;
+      g.strokeStyle = color; g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = width * 2.4;
+      g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+      for (var bi = 1; bi < n; bi++) g.lineTo(pts[bi].x, pts[bi].y);
+      g.stroke(); g.globalAlpha = pb;
+    }
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(lx[0], ly[0]);
+    for (var i = 1; i < n - 1; i++) g.quadraticCurveTo(lx[i], ly[i], (lx[i] + lx[i + 1]) / 2, (ly[i] + ly[i + 1]) / 2);
+    g.lineTo(lx[n - 1], ly[n - 1]);
+    g.lineTo(rx[n - 1], ry[n - 1]);
+    for (var i2 = n - 2; i2 > 0; i2--) g.quadraticCurveTo(rx[i2], ry[i2], (rx[i2] + rx[i2 - 1]) / 2, (ry[i2] + ry[i2 - 1]) / 2);
+    g.lineTo(rx[0], ry[0]);
+    g.closePath();
+    g.fill();
+  }
+
+
+  /* ---------- paper ----------
+     A 1036x1036 tile of paper is generated once, in code (no image files): large soft blotches for uneven tone, fine
+     light and dark specks, and short fibres. It is laid over the finished scene in device pixels, so the
+     grain stays sharp at any scale and does not move when the camera does (the ink moves, the paper does not). */
+  var paperTile = null;
+  /* Large soft blotches of uneven tone, baked into the paper tile. The tile is 1036 px (about 640 x phi), big enough
+     that no lattice shows. It is drawn at full size and not scaled, because a scaled pattern fill was three times
+     slower in software rendering. */
+  function makeMottleTile() {
+    var N = 1036, c = document.createElement("canvas");
+    c.width = c.height = N;
+    var g = c.getContext("2d");
+    var state = 1618033;
+    function rnd() { state = (state + 0x6D2B79F5) | 0; var t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    function wrap(fn) { for (var ox = -N; ox <= N; ox += N) for (var oy = -N; oy <= N; oy += N) fn(ox, oy); }
+    for (var b = 0; b < 40; b++) {
+      var bx = rnd() * N, by = rnd() * N, br = 140 + rnd() * 260, dark = rnd() < 0.55, a = 0.02 + rnd() * 0.03;
+      wrap(function (ox, oy) {
+        var gr = g.createRadialGradient(bx + ox, by + oy, 0, bx + ox, by + oy, br);
+        gr.addColorStop(0, dark ? "rgba(0,0,0," + a + ")" : "rgba(210,190,255," + a * 0.7 + ")");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.fillRect(bx + ox - br, by + oy - br, br * 2, br * 2);
+      });
+    }
+    return c;
+  }
+  function makePaperTile() {
+    var N = 1036, c = document.createElement("canvas");
+    c.width = c.height = N;
+    var g = c.getContext("2d");
+    g.drawImage(makeMottleTile(), 0, 0);
+    var state = 20241204;
+    function rnd() { state = (state + 0x6D2B79F5) | 0; var t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    function wrap(fn) { for (var ox = -N; ox <= N; ox += N) for (var oy = -N; oy <= N; oy += N) fn(ox, oy); }
+    var img = g.createImageData(N, N), d = img.data;
+    for (var i = 0; i < N * N; i++) {
+      var v = rnd(), o = i * 4;
+      if (v < 0.5) { d[o] = 236; d[o + 1] = 226; d[o + 2] = 255; d[o + 3] = rnd() * 17; }
+      else { d[o] = 0; d[o + 1] = 0; d[o + 2] = 0; d[o + 3] = rnd() * 30; }
+    }
+    var tmp = document.createElement("canvas"); tmp.width = tmp.height = N;
+    tmp.getContext("2d").putImageData(img, 0, 0);
+    g.drawImage(tmp, 0, 0);
+    g.lineCap = "round";
+    for (var f = 0; f < 620; f++) {
+      var fx = rnd() * N, fy = rnd() * N, fa = rnd() * 6.283, fl = 6 + rnd() * 20, bend = (rnd() - 0.5) * 8;
+      var fc = rnd() < 0.7 ? "rgba(225,215,255," : "rgba(0,0,0,";
+      var fAlpha = fc.charAt(5) === "2" ? 0.05 + rnd() * 0.05 : 0.08 + rnd() * 0.08, fw = 0.5 + rnd() * 0.6;
+      wrap(function (ox, oy) {
+        g.strokeStyle = fc + fAlpha + ")"; g.lineWidth = fw;
+        g.beginPath(); g.moveTo(fx + ox, fy + oy);
+        g.quadraticCurveTo(fx + ox + Math.cos(fa) * fl / 2 + bend, fy + oy + Math.sin(fa) * fl / 2 + bend, fx + ox + Math.cos(fa) * fl, fy + oy + Math.sin(fa) * fl);
+        g.stroke();
+      });
+    }
+    return c;
+  }
+  /* Lay the paper over whatever is on g (any context), in device pixels. */
+  function paperOver(g, w, h) {
+    if (!paperTile) paperTile = makePaperTile();
+    if (!g._paper) {
+      g._paper = g.createPattern(paperTile, "repeat");
+    }
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.fillStyle = g._paper; g.fillRect(0, 0, w, h);
+    g.restore();
+  }
+
+  function ringColor(inten, L) {
+    if (settings.colorblind) {
+      if (inten === 4) return "#F0E442";
+      if (inten === 3) return "#CC79A7";
+      return "#56B4E9";
+    }
+    var shift = L * 14 + currentTheme().ring;
+    if (inten === 4) return "hsl(" + (48 + shift) + ",100%,60%)";
+    if (inten === 3) return "hsl(" + (28 + shift) + ",95%,52%)";
+    return "hsl(" + (205 + shift) + ",70%,78%)";
+  }
+  /* Breathing: every ring swells and eases on its own slow rhythm (0.16 to 0.46 breaths a second, each with its own
+     phase), so the line of rings never pulses in lockstep. Returns -1..1. Off with reduced motion. */
+  function breath(i, nowS) {
+    if (settings.reducedMotion) return 0;
+    return Math.sin(6.2832 * (0.16 + 0.3 * hash3(i, 21, 0)) * nowS + hash3(i, 22, 0) * 6.2832);
+  }
+  /* Hand-lettered text: each label sits at its own slight angle (up to about 1.3 degrees), fixed by its seed. */
+  function inkText(g, text, x, y, seed) {
+    g.save();
+    g.translate(x, y);
+    g.rotate((hash3(seed | 0, 31, 0) - 0.5) * 0.045);
+    g.fillText(text, 0, 0);
+    g.restore();
+  }
+  function ringShape(inten) {
+    if (!settings.colorblind || inten === 1 || inten === 5) return 0;
+    if (inten === 0) return { n: 4, rot: Math.PI / 4, k: 0.95 * Math.SQRT2 };
+    return { n: inten === 4 ? 4 : 6, rot: 0, k: 1 };
+  }
+  function ringRadius(i) { return Math.min(spacing * 0.4, 14 + Math.min(i, 40) * 0.4); }
+
+  function drawSpark(x, y, r, L, id) {
+    var col = "hsl(" + (170 + L * 14) + ",100%,75%)", seed = (id | 0) * 13 + 5;
+    function star(scale) {
+      var pts = [];
+      for (var v = 0; v < 8; v++) {
+        var an = v * Math.PI / 4 - Math.PI / 2, rr = (v % 2 ? 0.3 : 1) * r * scale * (1 + (hash3(seed, v, boilTick) - 0.5) * 0.2);
+        pts.push([x + Math.cos(an) * rr, y + Math.sin(an) * rr]);
+      }
+      ctx.beginPath();
+      for (var k = 0; k < 8; k++) { if (k === 0) ctx.moveTo(pts[0][0], pts[0][1]); else ctx.lineTo(pts[k][0], pts[k][1]); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.save();
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.2; star(1.55);
+    ctx.globalAlpha = 1; star(1);
+    ctx.restore();
+  }
+
+
+  /* ---------- rope physics ----------
+     The Golden Rope is a Verlet mass-spring chain: 24 point masses joined by distance constraints,
+     pinned to the walker at one end and to a lagging tail anchor at the other. It has gravity,
+     air drag, and momentum, so it swings when the walker steps and settles on its own.
+     Streak tension shortens the rope's rest length (taut at a 13-step streak); a broken streak lets
+     it go slack and sets two loose strands swinging. It runs in world coordinates, so the walker
+     drags it through the scene. With reduced motion there is no simulation: a still catenary is drawn. */
+  var RN = 24, ROPE_H = 1 / 120, ROPE_G = 1500;
+  function makeChain() { return { x: [], y: [], px: [], py: [] }; }
+  var rope = { main: makeChain(), strands: [makeChain(), makeChain()], ready: false, tailX: 0, slack: 0.1, loose: 0, vis: 0, acc: 0, n: 0, headX: 0, wy: 0 };
+  function chainFill(ch, tailX, headX, wy, sagPx) {
+    for (var j = 0; j < RN; j++) {
+      var u = j / (RN - 1), c = Math.cosh((u - 0.5) * 2.2), c0 = Math.cosh(1.1);
+      var x = tailX + (headX - tailX) * u, y = wy + sagPx * (c0 - c) / (c0 - 1);
+      ch.x[j] = x; ch.y[j] = y; ch.px[j] = x; ch.py[j] = y;
+    }
+  }
+  function ropeInit(wy) {
+    var headX = dispPos * spacing, span = spacing * 3.4;
+    rope.tailX = headX - span; rope.headX = headX; rope.wy = wy;
+    rope.slack = 0.1; rope.loose = 0; rope.vis = 0; rope.acc = 0;
+    chainFill(rope.main, rope.tailX, headX, wy, spacing * 0.5);
+    for (var k = 0; k < 2; k++) chainFill(rope.strands[k], rope.tailX, headX, wy, spacing * (0.7 + 0.2 * k));
+    rope.ready = true;
+  }
+  function chainStep(ch, hx, hy, tx, ty, rest, damp, g) {
+    var seg = rest / (RN - 1), h2 = ROPE_H * ROPE_H;
+    for (var j = 1; j < RN - 1; j++) {
+      var vx = (ch.x[j] - ch.px[j]) * damp, vy = (ch.y[j] - ch.py[j]) * damp;
+      ch.px[j] = ch.x[j]; ch.py[j] = ch.y[j];
+      ch.x[j] += vx; ch.y[j] += vy + g * h2;
+    }
+    ch.x[0] = tx; ch.y[0] = ty; ch.px[0] = tx; ch.py[0] = ty;
+    ch.x[RN - 1] = hx; ch.y[RN - 1] = hy; ch.px[RN - 1] = hx; ch.py[RN - 1] = hy;
+    for (var it = 0; it < 40; it++) {
+      for (var ii = 0; ii < RN - 1; ii++) {
+        var i = (it & 1) ? RN - 2 - ii : ii;
+        var dx = ch.x[i + 1] - ch.x[i], dy = ch.y[i + 1] - ch.y[i];
+        var d = Math.sqrt(dx * dx + dy * dy) || 0.0001, f = (d - seg) / d * 0.5;
+        var mx = dx * f, my = dy * f;
+        if (i > 0) { ch.x[i] += mx; ch.y[i] += my; }
+        if (i + 1 < RN - 1) { ch.x[i + 1] -= mx; ch.y[i + 1] -= my; }
+      }
+    }
+  }
+  function ropeKick(amount, jitter) {
+    if (!rope.ready) return;
+    var chains = [rope.main, rope.strands[0], rope.strands[1]];
+    for (var c = 0; c < 3; c++) {
+      var ch = chains[c];
+      for (var j = 1; j < RN - 1; j++) {
+        var u = j / (RN - 1), w = Math.sin(Math.PI * u);
+        ch.py[j] += amount * w * (c ? 1.6 : 1) + (jitter ? (Math.random() - 0.5) * jitter * w : 0);
+        ch.px[j] += jitter ? (Math.random() - 0.5) * jitter * 0.6 * w : 0;
+      }
+    }
+  }
+  function ropeFray() {
+    if (!rope.ready || settings.reducedMotion) return;
+    rope.loose = 1;
+    for (var k = 0; k < 2; k++) {
+      var st = rope.strands[k];
+      for (var j = 0; j < RN; j++) {
+        var u = j / (RN - 1), w = Math.sin(Math.PI * u);
+        st.x[j] = rope.main.x[j]; st.y[j] = rope.main.y[j] + (k ? 1 : -1) * 6 * w;
+        st.px[j] = st.x[j] - (Math.random() - 0.5) * 3 * w; st.py[j] = st.y[j] + (k ? -1 : 1) * 2.5 * w;
+      }
+    }
+    ropeKick(-4, 14);
+  }
+  function ropeUpdate(dt, wy) {
+    if (!rope.ready || Math.abs(rope.wy - wy) > 0.5) ropeInit(wy);
+    var headX = dispPos * spacing, span = spacing * 3.4;
+    var tension = Math.min(1, streak / 13);
+    rope.loose = Math.max(0, rope.loose - dt * 0.5);
+    var target = 0.006 + (1 - tension) * 0.09 + rope.loose * 0.14;
+    rope.slack += (target - rope.slack) * Math.min(1, dt * 5);
+    if (settings.reducedMotion) {
+      var sag = (1 - tension) * spacing * 0.55 + 4;
+      rope.tailX = headX - span; rope.headX = headX; rope.vis = 0;
+      chainFill(rope.main, rope.tailX, headX, wy, sag);
+      rope.acc = 0;
+      return;
+    }
+    rope.vis += ((fray > 0.05 ? 1 : 0) - rope.vis) * Math.min(1, dt * (fray > 0.05 ? 10 : 2.5));
+    rope.acc = Math.min(rope.acc + dt, ROPE_H * 6);
+    while (rope.acc >= ROPE_H) {
+      rope.acc -= ROPE_H;
+      headX = dispPos * spacing;
+      rope.tailX += (headX - span - rope.tailX) * Math.min(1, ROPE_H * 9);
+      var D = headX - rope.tailX;
+      var rest = Math.max(span * (1 + rope.slack), D * (1.004 + (1 - tension) * 0.01));
+      chainStep(rope.main, headX, wy, rope.tailX, wy, rest, 0.9925, ROPE_G);
+      for (var k = 0; k < 2; k++) chainStep(rope.strands[k], headX, wy, rope.tailX, wy, rest * (1.07 + 0.09 * k + rope.loose * 0.1), 0.985, ROPE_G * (0.9 + 0.2 * k));
+    }
+    rope.headX = headX;
+  }
+  function ropePoint(ch, f, wx) {
+    var fi = f * (RN - 1), j = Math.min(RN - 2, Math.max(0, Math.floor(fi))), r = fi - j, off = wx - dispPos * spacing;
+    return { x: off + ch.x[j] + (ch.x[j + 1] - ch.x[j]) * r, y: ch.y[j] + (ch.y[j + 1] - ch.y[j]) * r };
+  }
+
+  function drawRope(wx, wy) {
+    var tension = Math.min(1, streak / 13);
+    var now = performance.now() / 1000;
+    var off = wx - dispPos * spacing;
+    ctx.save();
+    ctx.lineCap = "round";
+    var strandChains = rope.vis > 0.02 && !settings.reducedMotion ? [rope.strands[0], rope.strands[1]] : [];
+    for (var sk = 0; sk < strandChains.length; sk++) {
+      var sp = [], sc = strandChains[sk];
+      for (var sj = 0; sj < RN; sj++) sp.push({ x: off + sc.x[sj], y: sc.y[sj] });
+      inkLine(ctx, sp, 1.3, 6110 + sk, "rgba(255,214,120," + (0.75 * rope.vis) + ")");
+    }
+    var rp0 = [];
+    for (var j = 0; j < RN; j++) rp0.push({ x: off + rope.main.x[j], y: rope.main.y[j] });
+    inkLine(ctx, rp0, 1.5 + tension * 2.5, 6100, "rgba(255,206,84," + (0.35 + tension * 0.55) + ")");
+    // golden (phi) spiral coil at the walker: r grows by phi every quarter turn
+    var turns = 0.6 + tension * 1.6, r0 = 2.2;
+    var coil = [];
+    var steps = Math.round(60 * turns);
+    for (var q = 0; q <= steps; q++) {
+      var th = -turns * 2 * Math.PI * (1 - q / steps);
+      var rr = r0 * Math.pow(PHI, (th + turns * 2 * Math.PI) / (Math.PI / 2)) * (0.35 + 0.65 * (1 - tension * 0.4));
+      coil.push({ x: wx + Math.cos(th + now * (settings.reducedMotion ? 0 : 0.8)) * rr, y: wy + Math.sin(th + now * (settings.reducedMotion ? 0 : 0.8)) * rr });
+    }
+    inkLine(ctx, coil, 1.6, 6200, "rgba(255,214,102," + (0.3 + tension * 0.6) + ")");
+    // Golden Knots at golden-section points along the rope (1/phi, 1/phi^2, ... from the walker)
+    var shown = knots.slice(-8);
+    for (var n = 0; n < shown.length; n++) {
+      var u2 = 1 - Math.pow(1 / PHI, shown.length - n);
+      var kp = ropePoint(rope.main, u2, wx), kx = kp.x, ky = kp.y;
+      inkRing(ctx, kx, ky, 3.5 + Math.min(6, Math.log(shown[n].fib + 1) * 1.6), 1, shown[n].ring * 17 + n, "#ffd45a", 0, "#ffd45a");
+    }
+    if (knotFlash > 0 && knotText) {
+      ctx.globalAlpha = Math.min(1, knotFlash * 1.5);
+      ctx.fillStyle = "#ffd45a"; ctx.font = "600 " + Math.round(Math.max(15, spacing * 0.18)) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      inkText(ctx, knotText, wx, wy - Math.max(34, spacing * 0.5), knots.length * 7 + 1);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  /* S Pen hover: preview the ring you are about to step onto, and where an on-beat step lands. */
+  function ringPreviewText(i) {
+    var inten = intensity(i);
+    if (inten === 5) return "Ring " + i + " \u00b7 Zero Node " + zeroText(ZERO_RING[i]);
+    if (inten === 0) return "Ring " + i + " \u00b7 void \u2014 step on the beat to leap it";
+    var kind = inten === 4 ? "gold" : inten === 3 ? "amber" : "pale";
+    return "Ring " + i + " \u00b7 " + kind + (hasSpark(i) ? " \u00b7 prime spark" : "");
+  }
+  function drawPenPreview(wx, wy) {
+    var nextI = pos + 1;
+    var nx = wx + (nextI - dispPos) * spacing;
+    var rad = ringRadius(nextI) + 10;
+    var age = (performance.now() - penHover.at) / 900;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - age * age);
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -performance.now() / 40;
+    ctx.strokeStyle = intensity(nextI) === 0 ? "#ff7a9a" : "#9ff5ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(nx, wy, rad, 0, Math.PI * 2); ctx.stroke();
+    if (intensity(nextI) === 0) {
+      var lx = wx + (nextI + 1 - dispPos) * spacing;
+      ctx.beginPath(); ctx.moveTo(wx, wy - 6); ctx.quadraticCurveTo((wx + lx) / 2, wy - spacing * 0.8, lx, wy - 6); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#e8fbff"; ctx.font = "600 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var ptxt = ringPreviewText(nextI);
+    inkText(ctx, ptxt, nx, wy + rad + 10, nextI + 300);
+    if (canvas.getAttribute("data-pen-preview") !== ptxt) canvas.setAttribute("data-pen-preview", ptxt);
+    ctx.fillStyle = "rgba(159,245,255,.8)";
+    ctx.beginPath(); ctx.arc(penHover.x, penHover.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function draw() {
+    var L = level(), nowS = performance.now() / 1000;
+    var wx = W * 0.3, wy = H * 0.52;
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate(Math.sin(shakePhase * 1.7) * 7 * shake, Math.cos(shakePhase * 2.1) * 5 * shake);
+    }
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    var tb = currentTheme().bg;
+    g.addColorStop(0, "hsl(" + (250 + L * 8 + tb) + ",40%,5%)");
+    g.addColorStop(1, "hsl(" + (262 + L * 8 + tb) + ",42%,8%)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    for (var s = 0; s < stars.length; s++) {
+      var st = stars[s];
+      var sx = ((st.x * W - dispPos * spacing * st.d) % W + W) % W;
+      ctx.fillStyle = "rgba(220,225,255," + (0.25 + st.r / 3) + ")";
+      ctx.beginPath(); ctx.arc(sx, st.y * H, st.r * 0.75, 0, 6.2832); ctx.fill();
+    }
+
+    var zeroX = wx + (0 - dispPos) * spacing;
+
+    // ripples expanding outward from ZERO
+    for (var r = 0; r < ripples.length; r++) {
+      var rp = ripples[r];
+      if (rp.age < 0.05) continue;
+      inkRing(ctx, zeroX, wy, rp.age * 260, 1.6, 4000 + (rp.id || 0), "rgba(190,200,255," + Math.max(0, 0.28 * (1 - rp.age / 3)) + ")", 0);
+    }
+
+    // guide line: a pencil line, anchored to the world so its wobble scrolls with the rings
+    var gpts = [], gx0 = dispPos * spacing - wx;
+    for (var gx = -20; gx <= W + 20; gx += 26) {
+      var wxp = gx + gx0;
+      gpts.push({ x: gx, y: wy + Math.sin(wxp * 0.011) * 1.6 + Math.sin(wxp * 0.043 + 1.3) * 0.9 });
+    }
+    inkLine(ctx, gpts, 1.6, 9100, "rgba(120,130,200,.2)");
+    if (runMode === "critical") {
+      ctx.fillStyle = "rgba(200,190,255,.55)"; ctx.font = "13px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      inkText(ctx, "Re(s) = \u00bd  \u2014  ring n is s = \u00bd + n\u00b7i", 14 + 120, wy - Math.max(40, spacing * 0.45), 77);
+      if (zeroFlash > 0 && lastZeroText) {
+        ctx.globalAlpha = Math.min(1, zeroFlash * 1.4);
+        ctx.fillStyle = "#efe6ff"; ctx.font = "600 " + Math.round(Math.max(18, spacing * 0.22)) + "px sans-serif"; ctx.textAlign = "center";
+        inkText(ctx, lastZeroText, W * 0.5, wy - Math.max(70, spacing * 0.9), lastZeroText.length * 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // ZERO
+    if (zeroX > -60) {
+      ctx.save();
+      ctx.globalAlpha = 0.12; inkRingCore(ctx, zeroX, wy, 33, 10, 9101, "#fff", 0, null, true);
+      ctx.globalAlpha = 1;
+      inkRing(ctx, zeroX, wy, 25, 3, 9001, "#f4efe6", 0, "#f4efe6");
+      ctx.restore();
+      ctx.fillStyle = "#10102a"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      inkText(ctx, "ZERO", zeroX, wy, 5);
+    }
+
+    // rings
+    var first = Math.max(1, Math.floor(dispPos - wx / spacing) - 1);
+    var lastI = Math.ceil(dispPos + (W - wx) / spacing) + 1;
+    for (var i = first; i <= lastI; i++) {
+      var x = wx + (i - dispPos) * spacing;
+      var inten = intensity(i), br = breath(i, nowS), rad = ringRadius(i) * (1 + beatPulse * 0.03 + 0.045 * br), bw = 1 + 0.1 * br;
+      ctx.save();
+      if (inten === 5) {
+        var zk2 = ZERO_RING[i];
+        inkRing(ctx, x, wy, rad * 1.15, 3 * bw, i * 31 + 7, "#efe6ff", 0);
+        inkRing(ctx, x, wy, rad * 0.32, 1.5, i * 31 + 8, "#efe6ff", 0, "#efe6ff");
+        ctx.fillStyle = "#efe6ff";
+        ctx.font = "600 " + Math.round(Math.max(12, rad * 0.62)) + "px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+        inkText(ctx, "\u03c1" + subDigits(zk2 + 1), x, wy + rad * 1.15 + Math.max(16, rad * 0.9), zk2 + 40);
+      } else if (inten === 0) {
+        inkRing(ctx, x, wy, rad, 3 * bw, i * 31 + 7, settings.colorblind ? "#DDDDDD" : "#3a2552", ringShape(0), "#020104");
+        if (settings.colorblind) {
+          var cr = rad * 0.55;
+          inkLine(ctx, [{ x: x - cr, y: wy - cr }, { x: x, y: wy }, { x: x + cr, y: wy + cr }], 2.2, i * 31 + 11, "#FFFFFF");
+          inkLine(ctx, [{ x: x + cr, y: wy - cr }, { x: x, y: wy }, { x: x - cr, y: wy + cr }], 2.2, i * 31 + 12, "#FFFFFF");
+        }
+      } else {
+        var col = ringColor(inten, L);
+        ctx.globalAlpha = inten === 1 ? 0.6 : 1;
+        inkRing(ctx, x, wy, rad, (inten === 4 ? 6 : inten === 3 ? 5 : 3) * bw, i * 31 + 7, col, ringShape(inten));
+      }
+      ctx.restore();
+      if (hasSpark(i)) drawSpark(x, wy - rad - 16 + 2.5 * breath(i + 500, nowS), 8, L, i);
+    }
+
+    // beat cue around next ring
+    if (mode === "play") {
+      var p = Math.min(1, t / period());
+      var nx = wx + (pos + 1 - dispPos) * spacing;
+      var inWin = p >= WINDOW_START;
+      inkRing(ctx, nx, wy, ringRadius(pos + 1) * (1 + 1.6 * (1 - p)) + 4, inWin ? 3 : 1.6, 8800 + pos,
+        inWin ? "rgba(255,255,255,.95)" : "rgba(180,190,255,.4)", 0);
+    }
+
+    if (penHover && performance.now() - penHover.at < 900 && mode === "play") drawPenPreview(wx, wy);
+    else if (canvas.hasAttribute("data-pen-preview")) canvas.removeAttribute("data-pen-preview");
+
+    drawRope(wx, wy);
+
+    // walker
+    ctx.save();
+    var sk = currentSkin();
+    ctx.globalAlpha = 0.2; inkRingCore(ctx, wx, wy, 17 + beatPulse * 5, 9, 9102, sk.glow, 0, null, true);
+    ctx.globalAlpha = 1;
+    inkRing(ctx, wx, wy, 9 + beatPulse * 3, 2, 9002, sk.fill, 0, sk.fill);
+    ctx.restore();
+
+    // particles (walker-local)
+    for (var pi = 0; pi < particles.length; pi++) {
+      var pt = particles[pi];
+      var fade = 1 - pt.age / pt.life;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(wx + pt.x, wy + pt.y, pt.size * fade, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (flash > 0) {
+      ctx.fillStyle = "rgba(120,20,60," + (flash * 0.35) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+    paperOver(ctx, canvas.width, canvas.height);
+  }
+
+  var last = performance.now();
+  var rippleId = 1, ropeTick = 0;
+  function frame(now) {
+    var bt = settings.reducedMotion ? 0 : Math.floor(now / (1000 / BOIL_HZ)) + 1;
+    if (bt !== boilTick) { boilTick = bt; document.documentElement.setAttribute("data-boil", bt); }
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (mode === "play") {
+      t += dt * 1000;
+      if (t >= period()) step(false);
+      var frac = period() <= 0 ? 0 : Math.min(1, t / period());
+      beatPulse = settings.reducedMotion ? 0 : Math.pow(Math.max(0, 1 - frac / 0.22), 2);
+      tickBacking();
+    } else {
+      beatPulse *= Math.max(0, 1 - dt * 6);
+    }
+    if (settings.reducedMotion) {
+      dispPos = pos; camVel = 0; shake = 0;
+    } else {
+      var acc = (pos - dispPos) * 26 - camVel * 9.5;
+      camVel += acc * dt;
+      dispPos += camVel * dt;
+    }
+    ropeUpdate(dt, H * 0.52);
+    if (++ropeTick % 6 === 0) {
+      var maxY = 0, mm = rope.main;
+      for (var rj = 0; rj < RN; rj++) if (mm.y[rj] - H * 0.52 > maxY) maxY = mm.y[rj] - H * 0.52;
+      var bs = []; for (var bi = 1; bi <= 8; bi++) bs.push(breath(bi, performance.now() / 1000).toFixed(3));
+      canvas.setAttribute("data-breath", bs.join(","));
+      canvas.setAttribute("data-rope", "sag=" + maxY.toFixed(1) + ";strands=" + (rope.vis > 0.02 ? 1 : 0) + ";slack=" + rope.slack.toFixed(3));
+    }
+    rippleClock += dt;
+    if (!settings.reducedMotion && rippleClock > 1.6) { rippleClock = 0; ripples.push({ age: 0, id: rippleId++ }); }
+    for (var r = 0; r < ripples.length; r++) ripples[r].age += dt;
+    ripples = ripples.filter(function (rp) { return rp.age < 3; });
+    flash = Math.max(0, flash - dt * 2.5);
+    zeroFlash = Math.max(0, zeroFlash - dt * 0.6);
+    fray = Math.max(0, fray - dt * 1.1);
+    knotFlash = Math.max(0, knotFlash - dt * 0.9);
+    if (shake > 0) {
+      shake = Math.max(0, shake - dt * 3.2);
+      shakePhase += dt * 58;
+    } else {
+      shakePhase = 0;
+    }
+    for (var pi = 0; pi < particles.length; pi++) {
+      var pt = particles[pi];
+      pt.age += dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 380 * dt;
+    }
+    particles = particles.filter(function (pt) { return pt.age < pt.life; });
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  updateHud();
+  showStart();
+  requestAnimationFrame(frame);
+  if (location.protocol !== "file:" && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* optional */ });
+  }
+})();
+</script>
+</body>
+</html>

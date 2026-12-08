@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ZeroRings">
+  <rect width="512" height="512" rx="96" fill="#070614"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffd45a" stroke-width="28"/>
+  <circle cx="256" cy="256" r="72" fill="#ffffff"/>
+  <text x="256" y="266" text-anchor="middle" dominant-baseline="middle" font-family="Trebuchet MS, system-ui, sans-serif" font-size="36" font-weight="bold" fill="#10102a">ZERO</text>
+</svg>
